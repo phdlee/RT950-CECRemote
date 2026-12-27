@@ -28,6 +28,7 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.*
 
@@ -148,6 +149,14 @@ class MainActivity : Activity() {
         }
         tabScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; setBackgroundColor(C.BAR); addView(bar) }
         root.addView(tabScroll)
+        /* the app is drawn edge-to-edge (targetSdk 35): keep the UI clear of the system bars - the top bar clears the
+           status bar and the tab bar clears the navigation bar (the 3-button bar), while its background extends under them */
+        if (Build.VERSION.SDK_INT >= 30) root.setOnApplyWindowInsetsListener { v, insets ->
+            val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            v.setPadding(bars.left, bars.top, bars.right, 0)
+            tabScroll.setPadding(0, 0, 0, bars.bottom)
+            WindowInsets.CONSUMED
+        }
         setContentView(root)
         setPill(false, "Connect")
         show(radio)
